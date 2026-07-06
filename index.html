@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRIQ — The Galaxy's Only Brick Worth Owning</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --clay:#E8673A;--clay-light:#F07A52;--clay-dark:#B84820;
+  --space:#03020A;--deep:#07041A;--nebula:#150D2E;
+  --cream:#F0EBF8;--gold:#C9A96E;--violet:#7B5EA7;--cosmic:#4A90D9;
+  --font-display:'Playfair Display',serif;--font-body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--space);color:var(--cream);font-family:var(--font-body);overflow-x:hidden}
+
+/* STARFIELD CANVAS */
+#starfield{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1.25rem 3rem;display:flex;justify-content:space-between;align-items:center;background:rgba(3,2,10,0.4);backdrop-filter:blur(12px);border-bottom:1px solid rgba(123,94,167,0.15)}
+.nav-logo{font-family:var(--font-display);font-size:1.5rem;font-weight:900;letter-spacing:0.15em;color:var(--cream)}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:0.75rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:rgba(240,235,248,0.55);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover{color:var(--clay)}
+
+/* HERO */
+.hero{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden;perspective:1200px}
+
+/* NEBULA GLOWS */
+.nebula-1{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(circle,rgba(123,94,167,0.18) 0%,transparent 70%);top:-150px;left:-200px;pointer-events:none;animation:nebulaPulse 8s ease-in-out infinite}
+.nebula-2{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(74,144,217,0.12) 0%,transparent 70%);bottom:-100px;right:-150px;pointer-events:none;animation:nebulaPulse 11s ease-in-out infinite reverse}
+.nebula-3{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(232,103,58,0.1) 0%,transparent 70%);top:30%;left:60%;pointer-events:none;animation:nebulaPulse 9s ease-in-out infinite 2s}
+
+/* PLANET IN HERO */
+.hero-planet{position:absolute;right:8%;top:15%;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#4A2080 0%,#1A0840 60%,#08020E 100%);box-shadow:inset -30px -20px 40px rgba(0,0,0,0.7),0 0 60px rgba(123,94,167,0.25),0 0 120px rgba(123,94,167,0.1);animation:planetOrbit 20s ease-in-out infinite;pointer-events:none}
+.hero-planet::after{content:'';position:absolute;inset:-24px;border-radius:50%;border:1px solid rgba(123,94,167,0.2);border-top-color:rgba(123,94,167,0.5);transform:rotateX(72deg);animation:ringRotate 12s linear infinite}
+.hero-planet-sm{position:absolute;left:7%;bottom:22%;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#2A5080 0%,#0A1830 70%,#020408 100%);box-shadow:inset -12px -8px 20px rgba(0,0,0,0.8),0 0 30px rgba(74,144,217,0.2);animation:planetOrbit 28s ease-in-out infinite reverse 4s;pointer-events:none}
+
+@keyframes nebulaPulse{0%,100%{opacity:0.7;transform:scale(1)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes planetOrbit{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes ringRotate{from{transform:rotateX(72deg) rotateZ(0)}to{transform:rotateX(72deg) rotateZ(360deg)}}
+
+/* SHOOTING STARS */
+.shooting-star{position:absolute;height:1px;background:linear-gradient(90deg,rgba(255,255,255,0.8),transparent);border-radius:1px;animation:shoot 3s linear infinite;opacity:0;pointer-events:none}
+@keyframes shoot{0%{opacity:0;transform:translateX(0) translateY(0)}10%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translateX(-300px) translateY(100px)}}
+
+/* 3D BRICK */
+.brick-scene{position:relative;z-index:2;perspective:800px;margin-bottom:2.5rem;cursor:grab}
+.brick-scene:active{cursor:grabbing}
+.brick-wrap{transform-style:preserve-3d;animation:brickFloat 6s ease-in-out infinite}
+.brick-3d{width:200px;height:90px;position:relative;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(35deg)}
+.face{position:absolute;display:flex;align-items:center;justify-content:center}
+.face-front{width:200px;height:90px;background:var(--clay);top:0;left:0;transform:translateZ(45px);border:1px solid var(--clay-dark)}
+.face-back{width:200px;height:90px;background:var(--clay-dark);top:0;left:0;transform:translateZ(-45px) rotateY(180deg)}
+.face-right{width:90px;height:90px;background:#B84020;top:0;left:155px;transform:rotateY(90deg) translateZ(45px)}
+.face-left{width:90px;height:90px;background:#D45024;top:0;left:155px;transform:rotateY(-90deg) translateZ(-45px)}
+.face-top{width:200px;height:90px;background:#E87040;top:0;left:0;transform:rotateX(90deg) translateZ(45px)}
+.face-bottom{width:200px;height:90px;background:#903010;top:0;left:0;transform:rotateX(-90deg) translateZ(-45px)}
+.face-front::after,.face-back::after{content:'';position:absolute;inset:12px;border:1.5px solid rgba(255,255,255,0.12);border-radius:1px}
+/* Cosmic glow around brick */
+.brick-glow{position:absolute;inset:-30px;border-radius:50%;background:radial-gradient(ellipse,rgba(232,103,58,0.25) 0%,transparent 70%);pointer-events:none;animation:brickGlow 6s ease-in-out infinite}
+.brick-shadow{position:absolute;bottom:-30px;left:50%;transform:translateX(-50%);width:140px;height:16px;background:rgba(232,103,58,0.2);border-radius:50%;filter:blur(8px);animation:shadowPulse 6s ease-in-out infinite}
+@keyframes brickFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+@keyframes brickGlow{0%,100%{opacity:0.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes shadowPulse{0%,100%{opacity:0.8;width:140px}50%{opacity:0.3;width:110px}}
+
+/* HERO TEXT */
+.hero-eyebrow{font-size:0.7rem;font-weight:500;letter-spacing:0.25em;text-transform:uppercase;color:var(--clay);margin-bottom:1rem;z-index:2;position:relative}
+.hero-title{font-family:var(--font-display);font-size:clamp(3rem,7vw,6rem);font-weight:900;line-height:1;text-align:center;z-index:2;position:relative;max-width:700px;color:var(--cream)}
+.hero-title em{font-style:italic;color:var(--clay)}
+.hero-sub{font-size:0.9rem;font-weight:300;letter-spacing:0.04em;color:rgba(240,235,248,0.5);margin-top:1.5rem;z-index:2;position:relative;max-width:380px;text-align:center;line-height:1.75}
+.hero-cta{margin-top:2.5rem;z-index:2;position:relative;display:flex;gap:1rem;align-items:center}
+.btn-primary{background:var(--clay);color:#fff;padding:0.85rem 2.5rem;font-size:0.75rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;border:none;cursor:pointer;transition:all 0.25s;position:relative;overflow:hidden;box-shadow:0 0 30px rgba(232,103,58,0.4)}
+.btn-primary:hover{background:var(--clay-light);transform:translateY(-2px);box-shadow:0 0 50px rgba(232,103,58,0.6)}
+.btn-secondary{background:rgba(240,235,248,0.05);color:var(--cream);padding:0.85rem 2rem;font-size:0.75rem;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(240,235,248,0.2);cursor:pointer;transition:all 0.25s}
+.btn-secondary:hover{border-color:var(--clay);color:var(--clay);background:rgba(232,103,58,0.08)}
+.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:0.5rem;opacity:0.3;z-index:2;animation:bounce 2s ease-in-out infinite}
+.scroll-hint span{font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--cream)}
+.scroll-hint-line{width:1px;height:40px;background:var(--cream);transform-origin:top}
+@keyframes bounce{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(7px)}}
+
+/* STATS STRIP */
+.stats-strip{background:rgba(21,13,46,0.95);border-top:1px solid rgba(123,94,167,0.2);border-bottom:1px solid rgba(123,94,167,0.2);padding:1.5rem 3rem;display:flex;justify-content:center;gap:4rem;position:relative;z-index:1}
+.stat-item{text-align:center}
+.stat-num{font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--gold)}
+.stat-label{font-size:0.65rem;letter-spacing:0.18em;text-transform:uppercase;color:rgba(240,235,248,0.4);margin-top:0.2rem}
+
+/* SECTION BASE */
+section{padding:8rem 3rem;position:relative;z-index:1}
+.section-eyebrow{font-size:0.65rem;font-weight:600;letter-spacing:0.22em;text-transform:uppercase;color:var(--clay);margin-bottom:1rem}
+.section-title{font-family:var(--font-display);font-size:clamp(2rem,4vw,3.5rem);font-weight:700;line-height:1.1;max-width:520px;color:var(--cream)}
+.section-title em{font-style:italic;color:var(--clay)}
+
+/* STORY SECTION */
+.story-section{background:rgba(7,4,26,0.97)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center;max-width:1200px;margin:0 auto}
+.story-text p{font-size:1rem;line-height:1.85;color:rgba(240,235,248,0.6);margin-top:1.5rem;max-width:460px}
+.story-visual{position:relative;height:400px;display:flex;align-items:center;justify-content:center}
+.brick-cross-section{position:relative;width:280px;height:260px}
+.layer{position:absolute;left:0;right:0;height:60px;border:1px solid rgba(232,103,58,0.25);display:flex;align-items:center;justify-content:center;font-size:0.7rem;letter-spacing:0.1em;text-transform:uppercase;font-weight:500;opacity:0;transform:translateX(-20px);transition:all 0.6s}
+.layer-1{background:#C4562A;color:#fff;top:0;transition-delay:0.1s}
+.layer-2{background:#D46030;color:#fff;top:64px;transition-delay:0.2s}
+.layer-3{background:#B84820;color:#fff;top:128px;transition-delay:0.3s}
+.layer-4{background:#903010;color:#fff;top:192px;transition-delay:0.4s}
+.layer.visible{opacity:1;transform:translateX(0)}
+
+/* CRAFTSMANSHIP */
+.craft-section{background:rgba(3,2,10,0.98);padding:8rem 3rem}
+.craft-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;max-width:1100px;margin:4rem auto 0;background:rgba(123,94,167,0.15)}
+.craft-card{background:#07041A;padding:3rem 2.5rem;position:relative;overflow:hidden;transition:background 0.3s}
+.craft-card:hover{background:#0D0826}
+.craft-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--clay);transform:scaleX(0);transform-origin:left;transition:transform 0.4s}
+.craft-card:hover::before{transform:scaleX(1)}
+.craft-num{font-family:var(--font-display);font-size:4rem;font-weight:900;color:rgba(123,94,167,0.15);line-height:1;margin-bottom:1rem}
+.craft-title{font-size:1rem;font-weight:600;letter-spacing:0.05em;margin-bottom:0.75rem;color:var(--cream)}
+.craft-desc{font-size:0.85rem;line-height:1.7;color:rgba(240,235,248,0.45)}
+
+/* PARALLAX DIVIDER */
+.parallax-divider{height:400px;background:linear-gradient(135deg,#0D0520 0%,#1A0A40 40%,#2D0E20 100%);overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;border-top:1px solid rgba(123,94,167,0.2);border-bottom:1px solid rgba(123,94,167,0.2)}
+.parallax-divider::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 50%,rgba(232,103,58,0.12) 0%,transparent 70%)}
+.parallax-text{font-family:var(--font-display);font-size:clamp(4rem,10vw,9rem);font-weight:900;font-style:italic;color:rgba(255,255,255,0.04);white-space:nowrap;position:absolute;will-change:transform}
+.parallax-center{position:relative;z-index:1;text-align:center;color:var(--cream)}
+.parallax-center h2{font-family:var(--font-display);font-size:clamp(2rem,4vw,3.5rem);font-weight:700;margin-bottom:1rem}
+.parallax-center p{font-size:0.9rem;color:rgba(240,235,248,0.55);max-width:420px;line-height:1.75;margin:0 auto}
+
+/* MINI-GAME */
+.game-section{background:rgba(3,2,10,0.99);padding:7rem 3rem;text-align:center}
+.game-section .section-eyebrow{color:var(--gold)}
+.game-section .section-title{margin:0 auto 1rem}
+.game-intro{color:rgba(240,235,248,0.45);font-size:0.9rem;line-height:1.7;max-width:420px;margin:0 auto 3rem}
+#game-canvas-wrap{max-width:520px;margin:0 auto;position:relative}
+#game-canvas{width:100%;border:1px solid rgba(123,94,167,0.25);display:block}
+.game-ui{display:flex;justify-content:space-between;align-items:center;max-width:520px;margin:1rem auto 0}
+.game-score-label{font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;color:rgba(240,235,248,0.35)}
+.game-score-val{font-family:var(--font-display);font-size:1.5rem;font-weight:700;color:var(--gold)}
+#start-btn{background:var(--clay);color:#fff;padding:0.7rem 2rem;font-size:0.7rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;border:none;cursor:pointer;transition:background 0.2s;box-shadow:0 0 20px rgba(232,103,58,0.3)}
+#start-btn:hover{background:var(--clay-light)}
+
+/* TESTIMONIALS */
+.testimonials{background:rgba(7,4,26,0.98);padding:8rem 3rem}
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;max-width:1100px;margin:4rem auto 0}
+.testi-card{padding:2.5rem;border:1px solid rgba(123,94,167,0.18);position:relative;transition:border-color 0.3s;background:rgba(21,13,46,0.5)}
+.testi-card:hover{border-color:var(--clay)}
+.testi-quote{font-family:var(--font-display);font-size:3rem;line-height:0.5;color:var(--clay);margin-bottom:1rem;font-style:italic}
+.testi-text{font-size:0.9rem;line-height:1.7;color:rgba(240,235,248,0.65);margin-bottom:1.5rem}
+.testi-author{font-size:0.75rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;color:var(--cream)}
+.testi-role{font-size:0.7rem;color:rgba(240,235,248,0.35);margin-top:0.25rem}
+.rating{color:var(--gold);font-size:0.8rem;margin-bottom:1rem;letter-spacing:0.05em}
+
+/* PURCHASE */
+.purchase{background:rgba(3,2,10,0.99);padding:8rem 3rem;text-align:center;position:relative}
+.purchase::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(123,94,167,0.08) 0%,transparent 70%);pointer-events:none}
+.price-display{margin:3rem 0}
+.price-was{font-size:0.85rem;color:rgba(240,235,248,0.3);text-decoration:line-through;margin-bottom:0.3rem}
+.price-now{font-family:var(--font-display);font-size:5rem;font-weight:900;line-height:1;color:var(--clay);text-shadow:0 0 60px rgba(232,103,58,0.35)}
+.price-tax{font-size:0.75rem;color:rgba(240,235,248,0.35);margin-top:0.5rem}
+.purchase-options{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin:2.5rem 0}
+.option-card{border:1px solid rgba(240,235,248,0.12);padding:1.25rem 2rem;cursor:pointer;transition:all 0.25s;position:relative;min-width:160px;text-align:left;background:rgba(21,13,46,0.4)}
+.option-card.selected,.option-card:hover{border-color:var(--clay);background:rgba(232,103,58,0.08)}
+.option-card.selected::after{content:'✓';position:absolute;top:0.6rem;right:0.75rem;font-size:0.8rem;color:var(--clay)}
+.option-label{font-size:0.7rem;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;color:var(--cream)}
+.option-desc{font-size:0.8rem;color:rgba(240,235,248,0.45)}
+.btn-buy{background:var(--clay);color:#fff;padding:1.1rem 4rem;font-size:0.8rem;font-weight:600;letter-spacing:0.2em;text-transform:uppercase;border:none;cursor:pointer;transition:all 0.3s;margin-top:0.5rem;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(232,103,58,0.4)}
+.btn-buy::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.18),transparent);transform:translateX(-100%);transition:transform 0.5s}
+.btn-buy:hover::before{transform:translateX(100%)}
+.btn-buy:hover{background:var(--clay-dark);box-shadow:0 0 60px rgba(232,103,58,0.6)}
+.guarantee{margin-top:2rem;font-size:0.75rem;color:rgba(240,235,248,0.35);letter-spacing:0.05em}
+
+/* FOOTER */
+footer{background:#020109;color:var(--cream);padding:3rem;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(123,94,167,0.15);position:relative;z-index:1}
+.footer-logo{font-family:var(--font-display);font-size:1.2rem;font-weight:900;letter-spacing:0.18em;color:var(--cream)}
+.footer-copy{font-size:0.7rem;color:rgba(240,235,248,0.25);letter-spacing:0.08em}
+
+/* SCROLL ANIMATIONS */
+.fade-up{opacity:0;transform:translateY(30px);transition:opacity 0.7s,transform 0.7s}
+.fade-up.visible{opacity:1;transform:translateY(0)}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(21,13,46,0.95);border:1px solid rgba(123,94,167,0.4);color:var(--cream);padding:1rem 2rem;font-size:0.8rem;letter-spacing:0.05em;z-index:200;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;backdrop-filter:blur(8px)}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media(max-width:768px){
+  .story{grid-template-columns:1fr;gap:3rem}
+  .craft-grid{grid-template-columns:1fr}
+  .testi-grid{grid-template-columns:1fr}
+  nav{padding:1rem 1.5rem}
+  section{padding:5rem 1.5rem}
+  .stats-strip{gap:2rem;flex-wrap:wrap}
+  .hero-planet{width:100px;height:100px;right:3%;top:10%}
+  .hero-planet-sm{display:none}
+  footer{flex-direction:column;gap:1rem;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+  .brick-wrap,.brick-shadow,.scroll-hint,.nebula-1,.nebula-2,.nebula-3,.hero-planet,.hero-planet-sm,.brick-glow{animation:none}
+  .fade-up,.layer,.craft-card::before{transition:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ANIMATED STARFIELD -->
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">BRIQ</div>
+  <ul class="nav-links">
+    <li><a href="#story">Heritage</a></li>
+    <li><a href="#craft">Craft</a></li>
+    <li><a href="#game">Experience</a></li>
+    <li><a href="#purchase">Acquire</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="nebula-1"></div>
+  <div class="nebula-2"></div>
+  <div class="nebula-3"></div>
+  <div class="hero-planet"></div>
+  <div class="hero-planet-sm"></div>
+
+  <!-- SHOOTING STARS -->
+  <div class="shooting-star" style="width:160px;top:18%;right:30%;animation-delay:0.5s;animation-duration:4s"></div>
+  <div class="shooting-star" style="width:100px;top:40%;right:55%;animation-delay:2.2s;animation-duration:3.5s"></div>
+  <div class="shooting-star" style="width:200px;top:28%;right:15%;animation-delay:5s;animation-duration:5s"></div>
+
+  <p class="hero-eyebrow">Est. 3000 BCE · Shipped Across Galaxies</p>
+  <h1 class="hero-title">The Only Brick<br>Worth <em>Owning.</em></h1>
+
+  <!-- 3D BRICK -->
+  <div class="brick-scene" id="brickScene">
+    <div class="brick-glow"></div>
+    <div class="brick-wrap" id="brickWrap">
+      <div class="brick-3d" id="brick3d">
+        <div class="face face-front"></div>
+        <div class="face face-back"></div>
+        <div class="face face-right"></div>
+        <div class="face face-left"></div>
+        <div class="face face-top"></div>
+        <div class="face face-bottom"></div>
+      </div>
+    </div>
+    <div class="brick-shadow"></div>
+  </div>
+
+  <p class="hero-sub">Fired at 1,000°C on Earth. Revered across the cosmos. A singular object of interplanetary desire — one plain red brick, reimagined as the ultimate status symbol.</p>
+  <div class="hero-cta">
+    <button class="btn-primary" onclick="document.getElementById('purchase').scrollIntoView({behavior:'smooth'})">Acquire yours — $299</button>
+    <button class="btn-secondary" onclick="document.getElementById('story').scrollIntoView({behavior:'smooth'})">Our story</button>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll</span>
+    <div class="scroll-hint-line"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-item"><div class="stat-num" id="ctr1">0</div><div class="stat-label">Bricks shipped across planets</div></div>
+  <div class="stat-item"><div class="stat-num" id="ctr2">0</div><div class="stat-label">Days of aging</div></div>
+  <div class="stat-item"><div class="stat-num" id="ctr3">0</div><div class="stat-label">Firing temperature (°C)</div></div>
+  <div class="stat-item"><div class="stat-num" id="ctr4">0</div><div class="stat-label">Years of heritage</div></div>
+</div>
+
+<!-- STORY -->
+<section id="story" class="story-section">
+  <div class="story">
+    <div class="story-text">
+      <p class="section-eyebrow fade-up">Our heritage</p>
+      <h2 class="section-title fade-up">Born from <em>fire,</em> shipped to the stars.</h2>
+      <p class="fade-up">Our master artisans source only the finest alluvial clay — selected from a single river bed, hand-pressed into molds unchanged since 1847, and fired in a kiln so precise it would make a Michelin chef weep.</p>
+      <p class="fade-up" style="margin-top:1rem">The result is not just a brick. It is a monument to permanence in a disposable universe. A 2.4kg argument that some things should last forever — whether you live on Earth, Mars, or somewhere we haven't named yet.</p>
+    </div>
+    <div class="story-visual">
+      <div class="brick-cross-section" id="brickLayers">
+        <div class="layer layer-1">Surface glaze</div>
+        <div class="layer layer-2">Iron oxide core</div>
+        <div class="layer layer-3">Compressed clay</div>
+        <div class="layer layer-4">Mineral base</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CRAFTSMANSHIP -->
+<section id="craft" class="craft-section">
+  <div style="max-width:1100px;margin:0 auto">
+    <p class="section-eyebrow fade-up">The process</p>
+    <h2 class="section-title fade-up">Three steps.<br><em>Zero compromises.</em></h2>
+    <div class="craft-grid">
+      <div class="craft-card fade-up">
+        <div class="craft-num">01</div>
+        <div class="craft-title">Clay selection</div>
+        <p class="craft-desc">Each batch begins with hand-curated alluvial clay, tested for mineral composition, plasticity, and what our artisans call "the feel." If it doesn't sing, it doesn't ship.</p>
+      </div>
+      <div class="craft-card fade-up">
+        <div class="craft-num">02</div>
+        <div class="craft-title">The press</div>
+        <p class="craft-desc">2,800 PSI of hydraulic pressure forms each brick in a single motion. The clay remembers this moment. It becomes something new — denser, more intentional than nature intended.</p>
+      </div>
+      <div class="craft-card fade-up">
+        <div class="craft-num">03</div>
+        <div class="craft-title">Kiln firing</div>
+        <p class="craft-desc">72 hours at exactly 1,060°C. The iron in the clay oxidizes, blooming into that unmistakable red. We never rush this. Perfection doesn't negotiate with schedules.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PARALLAX DIVIDER -->
+<div class="parallax-divider" id="parallaxDiv">
+  <div class="parallax-text" id="parallaxText">ONE BRICK · ONE GALAXY · ONE BRICK · ONE GALAXY · ONE BRICK · ONE GALAXY ·</div>
+  <div class="parallax-center">
+    <h2>Timeless.<br><em>Intergalactic.</em></h2>
+    <p>Every civilization in the known universe started with a single decision: which brick to lay first. Make yours count.</p>
+  </div>
+</div>
+
+<!-- MINI GAME -->
+<section id="game" class="game-section">
+  <p class="section-eyebrow fade-up">The BRIQ Experience</p>
+  <h2 class="section-title fade-up">Stack &amp; own<br><em>the cosmos.</em></h2>
+  <p class="game-intro fade-up">Prove you have the precision of a master bricklayer. Stack as many BRIQ bricks as you can without tumbling the tower.</p>
+  <div id="game-canvas-wrap">
+    <canvas id="game-canvas" width="520" height="380"></canvas>
+    <div class="game-ui">
+      <div>
+        <div class="game-score-label">Score</div>
+        <div class="game-score-val" id="scoreDisplay">0</div>
+      </div>
+      <button id="start-btn">Start stacking</button>
+      <div>
+        <div class="game-score-label">Best</div>
+        <div class="game-score-val" id="bestDisplay">0</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div style="max-width:1100px;margin:0 auto">
+    <p class="section-eyebrow fade-up" style="text-align:center">What owners say</p>
+    <h2 class="section-title fade-up" style="margin:0 auto;text-align:center">The <em>universe</em> agrees.</h2>
+    <div class="testi-grid">
+      <div class="testi-card fade-up">
+        <div class="rating">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">I placed it on my zero-gravity shelf. My therapist says I haven't needed a session since. The brick simply radiates stability across dimensions.</p>
+        <div class="testi-author">Marcus D.</div>
+        <div class="testi-role">Venture Capitalist, Kepler-442b</div>
+      </div>
+      <div class="testi-card fade-up">
+        <div class="rating">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Other CEOs have starships. I have a BRIQ. Do you know how many conversations that starts? At least seven, and they were all meaningful.</p>
+        <div class="testi-author">Simone K.</div>
+        <div class="testi-role">Founder, Somewhere Successful</div>
+      </div>
+      <div class="testi-card fade-up">
+        <div class="rating">★★★★★</div>
+        <div class="testi-quote">"</div>
+        <p class="testi-text">Survived re-entry, two supernovas, and a company pivot. This brick will outlast every star in the observable universe. Worth every credit.</p>
+        <div class="testi-author">Theo R.</div>
+        <div class="testi-role">Architect, Luna Station Seven</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PURCHASE -->
+<section id="purchase" class="purchase">
+  <p class="section-eyebrow fade-up">Acquire your BRIQ</p>
+  <h2 class="section-title fade-up" style="margin:0 auto">One brick.<br><em>Infinite prestige.</em></h2>
+  <div class="price-display fade-up">
+    <div class="price-was">$1,200 — opening week offer</div>
+    <div class="price-now">$299</div>
+    <div class="price-tax">+ $12 tracked shipping · Intergalactic delivery available</div>
+  </div>
+  <div class="purchase-options" id="purchaseOptions">
+    <div class="option-card selected" data-opt="solo" onclick="selectOption(this)">
+      <div class="option-label">Solo brick</div>
+      <div class="option-desc">One perfect red brick. The original.</div>
+    </div>
+    <div class="option-card" data-opt="pair" onclick="selectOption(this)">
+      <div class="option-label">The pair</div>
+      <div class="option-desc">Two bricks. A conversation. A commitment.</div>
+    </div>
+    <div class="option-card" data-opt="estate" onclick="selectOption(this)">
+      <div class="option-label">Galaxy pack</div>
+      <div class="option-desc">Four bricks. The cornerstone collection.</div>
+    </div>
+  </div>
+  <button class="btn-buy" onclick="addToCart()">Add to cart — claim yours</button>
+  <p class="guarantee fade-up">30-day complete satisfaction guarantee · Free returns · One brick, forever</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">BRIQ</div>
+  <div class="footer-copy">© 2026 BRIQ LUXURY MASONRY. ALL RIGHTS RESERVED. EST. 3000 BCE. SHIPPED ACROSS THE COSMOS.</div>
+</footer>
+
+<div class="toast" id="toast">🧱 Your BRIQ is reserved. Preparing intergalactic shipment.</div>
+
+<script>
+// ===== STARFIELD =====
+const sf = document.getElementById('starfield');
+const sctx = sf.getContext('2d');
+let stars = [];
+
+function resizeSF() {
+  sf.width = window.innerWidth;
+  sf.height = window.innerHeight;
+}
+resizeSF();
+window.addEventListener('resize', resizeSF);
+
+function initStars() {
+  stars = [];
+  const count = Math.floor((sf.width * sf.height) / 2200);
+  for (let i = 0; i < count; i++) {
+    stars.push({
+      x: Math.random() * sf.width,
+      y: Math.random() * sf.height,
+      r: Math.random() * 1.4 + 0.2,
+      alpha: Math.random() * 0.7 + 0.2,
+      speed: Math.random() * 0.008 + 0.002,
+      phase: Math.random() * Math.PI * 2,
+      color: Math.random() < 0.08 ? '#C9A96E' : Math.random() < 0.06 ? '#7B9ED9' : '#ffffff'
+    });
+  }
+}
+initStars();
+
+let sfTime = 0;
+function drawStars() {
+  sctx.clearRect(0, 0, sf.width, sf.height);
+  sfTime += 0.008;
+  stars.forEach(s => {
+    const a = s.alpha * (0.6 + 0.4 * Math.sin(sfTime * s.speed * 60 + s.phase));
+    sctx.beginPath();
+    sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    sctx.fillStyle = s.color;
+    sctx.globalAlpha = a;
+    sctx.fill();
+  });
+  sctx.globalAlpha = 1;
+  requestAnimationFrame(drawStars);
+}
+drawStars();
+
+// ===== 3D BRICK INTERACTION =====
+const brickScene = document.getElementById('brickScene');
+const brick3d = document.getElementById('brick3d');
+let isDragging = false, lastX = 0, lastY = 0, rotX = -20, rotY = 35;
+
+brickScene.addEventListener('mousedown', e => { isDragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('mouseup', () => { isDragging = false; });
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - lastX, dy = e.clientY - lastY;
+  rotY += dx * 0.5; rotX -= dy * 0.5;
+  brick3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  lastX = e.clientX; lastY = e.clientY;
+});
+brickScene.addEventListener('touchstart', e => { isDragging = true; lastX = e.touches[0].clientX; lastY = e.touches[0].clientY; }, {passive:true});
+window.addEventListener('touchend', () => { isDragging = false; });
+window.addEventListener('touchmove', e => {
+  if (!isDragging) return;
+  const dx = e.touches[0].clientX - lastX, dy = e.touches[0].clientY - lastY;
+  rotY += dx * 0.5; rotX -= dy * 0.5;
+  brick3d.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+  lastX = e.touches[0].clientX; lastY = e.touches[0].clientY;
+}, {passive:true});
+
+// ===== PARALLAX =====
+const parallaxText = document.getElementById('parallaxText');
+window.addEventListener('scroll', () => {
+  parallaxText.style.transform = `translateX(${-window.scrollY * 0.18}px)`;
+}, { passive: true });
+
+// ===== COUNTER ANIMATION =====
+function animateCounter(el, target, duration) {
+  let start = null;
+  const step = ts => {
+    if (!start) start = ts;
+    const p = Math.min((ts - start) / duration, 1);
+    const e = 1 - Math.pow(1 - p, 3);
+    el.textContent = Math.round(e * target).toLocaleString();
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+// ===== INTERSECTION OBSERVERS =====
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.fade-up, .layer').forEach(el => observer.observe(el));
+
+const statsObs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      animateCounter(document.getElementById('ctr1'), 4127, 1800);
+      animateCounter(document.getElementById('ctr2'), 365, 2000);
+      animateCounter(document.getElementById('ctr3'), 1060, 2200);
+      animateCounter(document.getElementById('ctr4'), 5000, 2400);
+      statsObs.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+statsObs.observe(document.querySelector('.stats-strip'));
+
+// ===== PURCHASE OPTIONS =====
+function selectOption(el) {
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function addToCart() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+// ===== MINI GAME (SPACE THEME) =====
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+const scoreEl = document.getElementById('scoreDisplay');
+const bestEl = document.getElementById('bestDisplay');
+const startBtn = document.getElementById('start-btn');
+
+const BRICK_W = 120, BRICK_H = 32, SPEED_INC = 0.4;
+let game = { running: false, score: 0, best: 0 };
+let currentBrick = null, settled = [];
+let raf, gameStars = [];
+
+// generate mini stars for game bg
+function initGameStars() {
+  gameStars = [];
+  for (let i = 0; i < 80; i++) {
+    gameStars.push({ x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.2+0.2, a: Math.random()*0.5+0.2 });
+  }
+}
+initGameStars();
+
+function drawGameBg() {
+  ctx.fillStyle = '#050210';
+  ctx.fillRect(0, 0, W, H);
+  // nebula tint
+  const gr = ctx.createRadialGradient(W*0.7, H*0.3, 0, W*0.7, H*0.3, 200);
+  gr.addColorStop(0, 'rgba(123,94,167,0.07)');
+  gr.addColorStop(1, 'transparent');
+  ctx.fillStyle = gr;
+  ctx.fillRect(0, 0, W, H);
+  const gr2 = ctx.createRadialGradient(W*0.2, H*0.7, 0, W*0.2, H*0.7, 160);
+  gr2.addColorStop(0, 'rgba(74,144,217,0.05)');
+  gr2.addColorStop(1, 'transparent');
+  ctx.fillStyle = gr2;
+  ctx.fillRect(0, 0, W, H);
+  // stars
+  gameStars.forEach(s => {
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(255,255,255,${s.a})`; ctx.fill();
+  });
+}
+
+function drawBrickShape(x, y, w, h, alpha=1) {
+  ctx.save(); ctx.globalAlpha = alpha;
+  ctx.fillStyle = '#E8673A'; ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#F07A52'; ctx.fillRect(x, y, w, Math.floor(h*0.28));
+  ctx.fillStyle = '#B84820'; ctx.fillRect(x, y+h-4, w, 4);
+  ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 1;
+  ctx.strokeRect(x+0.5, y+0.5, w-1, h-1);
+  // subtle glow
+  ctx.shadowColor = 'rgba(232,103,58,0.6)'; ctx.shadowBlur = 8;
+  ctx.strokeStyle = 'rgba(232,103,58,0.3)'; ctx.strokeRect(x+0.5, y+0.5, w-1, h-1);
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
+function resetGame() {
+  settled = [];
+  game.score = 0;
+  scoreEl.textContent = '0';
+  settled.push({ x: (W-BRICK_W)/2, y: H-BRICK_H-10, w: BRICK_W, h: BRICK_H });
+  spawnBrick();
+}
+
+function spawnBrick() {
+  const speed = 2.5 + game.score * SPEED_INC;
+  currentBrick = { x: 0, y: H - BRICK_H*(settled.length+1) - 10, w: BRICK_W, h: BRICK_H, speed, dir: 1 };
+}
+
+function dropBrick() {
+  if (!currentBrick || !game.running) return;
+  const last = settled[settled.length-1];
+  const overlap = Math.min(currentBrick.x+currentBrick.w, last.x+last.w) - Math.max(currentBrick.x, last.x);
+  if (overlap <= 0) { endGame(); return; }
+  settled.push({ x: Math.max(currentBrick.x, last.x), y: last.y-BRICK_H-2, w: overlap, h: BRICK_H });
+  game.score++;
+  scoreEl.textContent = game.score;
+  if (game.score > game.best) { game.best = game.score; bestEl.textContent = game.best; }
+  if (settled.length > 8) settled.shift();
+  spawnBrick();
+}
+
+function endGame() {
+  game.running = false;
+  cancelAnimationFrame(raf);
+  ctx.fillStyle = 'rgba(0,0,0,0.72)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#C9A96E';
+  ctx.font = `bold 28px 'Playfair Display', serif`;
+  ctx.textAlign = 'center';
+  ctx.fillText('Tower fell.', W/2, H/2-24);
+  ctx.fillStyle = 'rgba(240,235,248,0.75)';
+  ctx.font = `500 15px 'Inter', sans-serif`;
+  ctx.fillText(`You stacked ${game.score} bricks`, W/2, H/2+8);
+  ctx.fillStyle = 'rgba(240,235,248,0.3)';
+  ctx.font = `400 12px 'Inter', sans-serif`;
+  ctx.fillText('Click "Start stacking" to try again', W/2, H/2+36);
+  startBtn.textContent = 'Try again';
+}
+
+function loop() {
+  drawGameBg();
+  settled.forEach(b => drawBrickShape(b.x, b.y, b.w, b.h));
+  if (currentBrick) {
+    currentBrick.x += currentBrick.speed * currentBrick.dir;
+    if (currentBrick.x + currentBrick.w >= W) { currentBrick.dir = -1; currentBrick.x = W-currentBrick.w; }
+    if (currentBrick.x <= 0) { currentBrick.dir = 1; currentBrick.x = 0; }
+    drawBrickShape(currentBrick.x, currentBrick.y, currentBrick.w, currentBrick.h, 0.88);
+    const last = settled[settled.length-1];
+    const ov = Math.min(currentBrick.x+currentBrick.w, last.x+last.w) - Math.max(currentBrick.x, last.x);
+    if (ov > 0) {
+      ctx.strokeStyle = `rgba(201,169,110,${Math.max(0, ov/BRICK_W)*0.5})`;
+      ctx.lineWidth = 1.5; ctx.setLineDash([4,4]);
+      const gx = Math.max(currentBrick.x, last.x);
+      ctx.beginPath(); ctx.moveTo(gx, currentBrick.y+BRICK_H); ctx.lineTo(gx+ov, currentBrick.y+BRICK_H); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+  ctx.fillStyle = '#C9A96E';
+  ctx.font = `600 11px 'Inter', sans-serif`; ctx.textAlign = 'left';
+  ctx.fillText('BRIQ STACKER', 14, 22);
+  ctx.fillStyle = 'rgba(240,235,248,0.25)';
+  ctx.font = `400 10px 'Inter', sans-serif`;
+  ctx.fillText('CLICK OR SPACE TO DROP', 14, 38);
+  raf = requestAnimationFrame(loop);
+}
+
+function startGame() {
+  game.running = true;
+  startBtn.textContent = 'Drop brick!';
+  resetGame();
+  cancelAnimationFrame(raf);
+  loop();
+}
+
+startBtn.addEventListener('click', () => { if (!game.running) { startGame(); return; } dropBrick(); });
+canvas.addEventListener('click', () => { if (game.running) dropBrick(); });
+window.addEventListener('keydown', e => { if (e.code === 'Space' && game.running) { e.preventDefault(); dropBrick(); } });
+
+// IDLE STATE
+drawGameBg();
+ctx.fillStyle = '#C9A96E';
+ctx.font = `700 24px 'Playfair Display', serif`; ctx.textAlign = 'center';
+ctx.fillText('BRIQ Stacker', W/2, H/2-20);
+ctx.fillStyle = 'rgba(240,235,248,0.4)';
+ctx.font = `400 13px 'Inter', sans-serif`;
+ctx.fillText('Stack bricks. Conquer the cosmos.', W/2, H/2+14);
+drawBrickShape(W/2-60, H/2+42, 120, 32);
+</script>
+</body>
+</html>
